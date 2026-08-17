@@ -66,7 +66,7 @@ efficiency claim is marketing.
 ## Verifying the contract
 
 ```bash
-python3 -m unittest discover -v     # 39 tests
+python3 -m unittest discover -v     # 40 tests
 python3 engineering_os.py calibrate # 27 behavioral cases
 python3 engineering_os.py doctor    # installed-state integrity
 ```

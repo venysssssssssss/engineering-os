@@ -14,7 +14,7 @@ python3 engineering_os.py calibrate
 ## Before opening a PR
 
 ```bash
-python3 -m unittest discover -v      # must be OK (39 tests)
+python3 -m unittest discover -v      # must be OK (40 tests)
 python3 engineering_os.py calibrate  # must be 27/27, exit 0
 ```
 

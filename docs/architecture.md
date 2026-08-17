@@ -34,7 +34,7 @@ runtime evidence, never configuration.
 ```
 engineering-os/
 ├── engineering_os.py        # everything: policy, hooks, installer, CLI
-├── test_engineering_os.py   # 39 unittest tests, no dependencies
+├── test_engineering_os.py   # 40 unittest tests, no dependencies
 └── docs/
 ```
 
@@ -117,7 +117,7 @@ error cannot produce a partial install at all.
 
 ## Testing strategy
 
-39 unittest tests, grouped by invariant rather than by function:
+40 unittest tests, grouped by invariant rather than by function:
 
 | Suite | Guards |
 | --- | --- |

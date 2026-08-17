@@ -29,6 +29,33 @@ recorded runtime evidence (see [docs/telemetry.md](docs/telemetry.md)).
 
 ---
 
+## Platform support
+
+| Platform | Status |
+| --- | --- |
+| **Linux** | Supported — CI green on Python 3.10–3.13 |
+| **macOS** | Supported — CI green on Python 3.10–3.13 |
+| **Windows (WSL)** | Supported — it is Linux |
+| **Windows (native)** | **Not supported yet.** 33/40 tests pass; see below |
+
+Native Windows is measured, not assumed. A `windows-latest` CI probe reports these
+concrete blockers:
+
+- Hook commands hardcode `python3`, which does not exist on a standard Windows install
+  (`python` / `py` do).
+- The Dual-Graph wrapper uses `os.execve` and a POSIX venv layout (`venv/bin/…`, not
+  `venv/Scripts/…`).
+- Executable-mode preservation (`chmod 0o755`) is a no-op on Windows.
+- The GrapeRoot launcher patch targets a bash script.
+
+None are unfixable, and they are tracked rather than papered over. Contributions welcome —
+see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**On Windows, use WSL.** Install a distro, run the quickstart inside it, and everything
+below applies unchanged.
+
+---
+
 ## Quickstart
 
 Requires **Python 3.10+**. No pip install, no dependencies, no virtualenv.
@@ -165,7 +192,7 @@ python3 engineering_os.py doctor  --home /tmp/sandbox-home
 ## Verify before you trust it
 
 ```bash
-python3 -m unittest discover -v   # 39 tests, no dependencies
+python3 -m unittest discover -v   # 40 tests, no dependencies
 python3 engineering_os.py calibrate
 ```
 

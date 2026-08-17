@@ -396,7 +396,10 @@ def _replace_toml_section(text: str, section: str, body: str) -> str:
     # would report a phantom change on every run.
     replacement = f"[{section}]\n{body.rstrip()}\n\n"
     if pattern.search(text):
-        result = pattern.sub(replacement, text, count=1)
+        # Substitute via a callable: the body carries filesystem paths, and re.sub would
+        # read backslash sequences in a replacement *template* as escapes (a Windows
+        # home like C:\Users\... raises "bad escape \U").
+        result = pattern.sub(lambda _: replacement, text, count=1)
     else:
         head = text.rstrip()
         result = (head + "\n\n" if head else "") + replacement

@@ -139,6 +139,13 @@ class LifecycleTests(unittest.TestCase):
         self.assertIn("[agents]\nenabled = true", second)
         self.assertIn('[mcp_servers.dual-graph]\ncommand = "python3"', second)
 
+    def test_toml_section_body_may_contain_backslash_paths(self):
+        body = 'args = ["C:\\Users\\dev\\.engineering-os\\wrap.py"]'
+        text = "[mcp_servers.dual-graph]\nold = 1\n\n[agents]\nenabled = true\n"
+        replaced = eos._replace_toml_section(text, "mcp_servers.dual-graph", body)
+        self.assertIn(body, replaced)
+        self.assertIn("[agents]\nenabled = true", replaced)
+
     def test_reinstall_reports_no_pending_changes(self):
         with tempfile.TemporaryDirectory() as home:
             home = Path(home)
