@@ -36,19 +36,25 @@ recorded runtime evidence (see [docs/telemetry.md](docs/telemetry.md)).
 | **Linux** | Supported — CI green on Python 3.10–3.13 |
 | **macOS** | Supported — CI green on Python 3.10–3.13 |
 | **Windows (WSL)** | Supported — it is Linux |
-| **Windows (native)** | **Not supported yet.** 33/40 tests pass; see below |
+| **Windows (native)** | **Not supported yet** — 36/40 tests pass on a `windows-latest` probe |
 
-Native Windows is measured, not assumed. A `windows-latest` CI probe reports these
-concrete blockers:
+Native Windows status is measured, not assumed. On a `windows-latest` CI probe, 36 of 40
+tests pass. The 4 that fail are POSIX assumptions in the test harness — executing a `.py`
+helper via its shebang, a POSIX absolute path, and `chmod 0o755`, which Windows ignores.
 
-- Hook commands hardcode `python3`, which does not exist on a standard Windows install
-  (`python` / `py` do).
+**The install lifecycle itself is unverified on Windows**: the round-trip CI step is skipped
+once the unit tests fail, so nobody has yet observed a full install/uninstall there. Treat
+native Windows as unsupported until that runs green.
+
+Known work required beyond the test harness:
+
+- Hook commands hardcode `python3`. It exists on GitHub's runners via `setup-python`, but a
+  typical Windows install ships `python` / `py` instead.
 - The Dual-Graph wrapper uses `os.execve` and a POSIX venv layout (`venv/bin/…`, not
   `venv/Scripts/…`).
-- Executable-mode preservation (`chmod 0o755`) is a no-op on Windows.
 - The GrapeRoot launcher patch targets a bash script.
 
-None are unfixable, and they are tracked rather than papered over. Contributions welcome —
+None are unfixable, and they are listed rather than papered over. Contributions welcome —
 see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **On Windows, use WSL.** Install a distro, run the quickstart inside it, and everything
