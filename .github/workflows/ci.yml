@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Unit tests
+        run: python3 -m unittest discover -v
+
+      - name: Static calibration suite
+        run: python3 engineering_os.py calibrate
+
+      - name: Lifecycle round trip in a sandbox home
+        shell: bash
+        run: |
+          set -euo pipefail
+          HOME_DIR="${RUNNER_TEMP}/eos-sandbox"
+          rm -rf "$HOME_DIR"; mkdir -p "$HOME_DIR"
+
+          python3 engineering_os.py dry-run --home "$HOME_DIR"
+          python3 engineering_os.py install --home "$HOME_DIR"
+          python3 engineering_os.py doctor  --home "$HOME_DIR" > doctor.json
+          cat doctor.json
+          python3 -c "import json;assert json.load(open('doctor.json'))['ok'],'doctor reported not ok'"
+
+          # install must be idempotent: a second dry-run has nothing left to change
+          python3 -c "
+          import json, subprocess, sys
+          out = subprocess.run([sys.executable,'engineering_os.py','dry-run','--home','$HOME_DIR'],
+                               capture_output=True, text=True, check=True).stdout
+          changes = json.loads(out)['changes']
+          assert changes == 0, f'install not idempotent: {changes} pending changes'
+          "
+
+          python3 engineering_os.py uninstall --home "$HOME_DIR"
+          remaining=$(find "$HOME_DIR" -type f | wc -l)
+          echo "files remaining after uninstall: $remaining"
+          test "$remaining" -eq 0
