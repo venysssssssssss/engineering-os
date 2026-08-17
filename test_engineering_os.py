@@ -301,7 +301,9 @@ class GraphHygieneTests(unittest.TestCase):
             eos.build_clean_graph(root, output, builder)
 
             graph = json.loads(output.read_text())
-            self.assertEqual(graph["root"], str(root))
+            # build_clean_graph resolves the root, so compare resolved paths: on macOS
+            # tempfile hands back /var/... while the real path is /private/var/...
+            self.assertEqual(graph["root"], str(root.resolve()))
             self.assertIn("main.py", graph["files"])
             self.assertNotIn("ignored/bad.py", graph["files"])
 
